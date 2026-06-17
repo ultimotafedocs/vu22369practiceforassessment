@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Extra Practice for Assessment</title>
+<style>
+  :root{
+    --bg:#faf6ee;
+    --card:#ffffff;
+    --ink:#23314a;
+    --navy:#1f2d50;
+    --navy-soft:#33446e;
+    --amber:#d98e3f;
+    --amber-light:#f6dcb8;
+    --teal:#2f7a6d;
+    --teal-light:#e1f0ec;
+    --correct:#2f9e63;
+    --correct-bg:#e7f6ee;
+    --incorrect:#d6555f;
+    --incorrect-bg:#fdebec;
+    --border:#e3dac8;
+    --muted:#6b7488;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Segoe UI', Tahoma, Verdana, sans-serif;
+    min-height:100vh;
+    padding-bottom:60px;
+  }
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    position:sticky;
+    top:0;
+    z-index:30;
+    background:var(--navy);
+    color:#fff;
+    padding:14px 20px 16px;
+    box-shadow:0 4px 14px rgba(0,0,0,0.15);
+  }
+  .topbar-inner{
+    max-width:980px;
+    margin:0 auto;
+  }
+  .topbar h1{
+    margin:0 0 2px;
+    font-size:1.5rem;
+    letter-spacing:0.01em;
+  }
+  .topbar .sub{
+    font-size:0.88rem;
+    color:#cfd7ec;
+    margin-bottom:10px;
+  }
+  .progress-row{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .progress-track{
+    flex:1;
+    height:14px;
+    background:rgba(255,255,255,0.18);
+    border-radius:10px;
+    overflow:hidden;
+  }
+  .progress-fill{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg, var(--amber), var(--teal));
+    border-radius:10px;
+    transition:width .3s ease;
+  }
+  .progress-label{
+    font-size:0.85rem;
+    font-weight:600;
+    white-space:nowrap;
+    color:#fff;
+  }
+
+  /* ---------- tabs ---------- */
+  .tabs{
+    max-width:980px;
+    margin:18px auto 0;
+    display:flex;
+    gap:10px;
+    padding:0 20px;
+  }
+  .tab-btn{
+    flex:1;
+    padding:12px 10px;
+    border:2px solid var(--border);
+    background:var(--card);
+    color:var(--navy);
+    border-radius:12px 12px 0 0;
+    font-weight:700;
+    font-size:0.95rem;
+    cursor:pointer;
+    text-align:center;
+  }
+  .tab-btn.active{
+    background:var(--navy);
+    color:#fff;
+    border-color:var(--navy);
+  }
+
+  .wrap{
+    max-width:980px;
+    margin:0 auto;
+    padding:0 20px;
+  }
+
+  .panel{
+    display:none;
+    background:var(--card);
+    border:2px solid var(--border);
+    border-top:none;
+    border-radius:0 0 14px 14px;
+    padding:24px 26px 30px;
+  }
+  .panel.active{ display:block; }
+
+  .part-intro{
+    background:var(--teal-light);
+    border:1px solid var(--teal);
+    border-radius:10px;
+    padding:14px 18px;
+    margin-bottom:22px;
+    font-size:0.95rem;
+    line-height:1.5;
+  }
+  .part-intro strong{ color:var(--teal); }
+
+  .reference-box{
+    background:#fbf8f1;
+    border:1px dashed var(--amber);
+    border-radius:10px;
+    padding:14px 18px;
+    margin-bottom:24px;
+  }
+  .reference-box summary{
+    cursor:pointer;
+    font-weight:700;
+    color:var(--navy);
+  }
+  .ref-table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:12px;
+    font-size:0.9rem;
+  }
+  .ref-table th, .ref-table td{
+    border:1px solid var(--border);
+    padding:7px 9px;
+    text-align:left;
+  }
+  .ref-table th{ background:var(--amber-light); }
+
+  .section-heading{
+    color:var(--navy);
+    border-bottom:3px solid var(--amber);
+    display:inline-block;
+    padding-bottom:4px;
+    margin:30px 0 16px;
+    font-size:1.15rem;
+  }
+  .section-heading:first-of-type{ margin-top:0; }
+
+  /* ---------- item cards ---------- */
+  .item{
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:16px 18px;
+    margin-bottom:14px;
+    background:#fffdf9;
+    transition:border-color .2s, background .2s;
+  }
+  .item.is-correct{ border-color:var(--correct); background:var(--correct-bg); }
+  .item.is-incorrect{ border-color:var(--incorrect); background:var(--incorrect-bg); }
+
+  .item-head{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    margin-bottom:10px;
+  }
+  .item-num{
+    background:var(--navy);
+    color:#fff;
+    font-weight:800;
+    font-size:0.8rem;
+    border-radius:50%;
+    width:26px; height:26px;
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+    margin-top:1px;
+  }
+  .item-prompt{
+    font-size:1rem;
+    line-height:1.5;
+  }
+
+  .item-controls{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:10px;
+    margin-left:36px;
+  }
+  .text-input{
+    padding:9px 12px;
+    border:2px solid var(--border);
+    border-radius:8px;
+    font-size:0.98rem;
+    min-width:220px;
+    flex:1;
+  }
+  .num-input{
+    padding:9px 12px;
+    border:2px solid var(--border);
+    border-radius:8px;
+    font-size:0.98rem;
+    width:140px;
+  }
+  .dollar-wrap{
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .dollar-sign{ font-weight:700; color:var(--navy); }
+
+  .btn{
+    background:var(--navy);
+    color:#fff;
+    border:none;
+    padding:9px 16px;
+    border-radius:8px;
+    font-weight:700;
+    font-size:0.9rem;
+    cursor:pointer;
+  }
+  .btn:hover{ background:var(--navy-soft); }
+  .btn.outline{
+    background:transparent;
+    color:var(--navy);
+    border:2px solid var(--navy);
+  }
+  .btn.outline:hover{ background:var(--teal-light); }
+  .btn.small{ padding:6px 12px; font-size:0.82rem; }
+
+  .feedback-icon{
+    font-size:1.2rem;
+    font-weight:800;
+    min-width:22px;
+    text-align:center;
+  }
+  .feedback-icon.correct{ color:var(--correct); }
+  .feedback-icon.incorrect{ color:var(--incorrect); }
+
+  /* mc / tf */
+  .options-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-left:36px;
+    margin-bottom:10px;
+  }
+  .option-pill{
+    border:2px solid var(--border);
+    border-radius:20px;
+    padding:8px 16px;
+    cursor:pointer;
+    font-size:0.92rem;
+    background:#fff;
+    user-select:none;
+  }
+  .option-pill input{ display:none; }
+  .option-pill.selected{
+    border-color:var(--navy);
+    background:var(--navy);
+    color:#fff;
+    font-weight:700;
+  }
+
+  /* order tiles */
+  .chip-pool{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-left:36px;
+    margin-bottom:12px;
+  }
+  .chip{
+    border:2px solid var(--navy);
+    color:var(--navy);
+    background:#fff;
+    border-radius:8px;
+    padding:8px 14px;
+    cursor:pointer;
+    font-weight:600;
+    font-size:0.92rem;
+  }
+  .chip.used{
+    opacity:0.35;
+    cursor:not-allowed;
+    border-style:dashed;
+  }
+  .seq-box{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-left:36px;
+    margin-bottom:12px;
+    min-height:42px;
+    padding:8px 10px;
+    border:2px dashed var(--border);
+    border-radius:8px;
+    background:#fff;
+  }
+  .seq-chip{
+    background:var(--amber-light);
+    border:1px solid var(--amber);
+    border-radius:8px;
+    padding:6px 12px;
+    font-weight:700;
+    font-size:0.88rem;
+    cursor:pointer;
+  }
+  .seq-placeholder{
+    color:var(--muted);
+    font-size:0.85rem;
+    padding:6px 4px;
+  }
+
+  /* match grid */
+  .match-wrap{
+    margin-left:0;
+  }
+  .match-grid{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:10px;
+    margin:14px 0;
+  }
+  @media (max-width:680px){
+    .match-grid{ grid-template-columns:repeat(2, 1fr); }
+  }
+  .match-card{
+    border:2px solid var(--navy);
+    border-radius:10px;
+    padding:16px 8px;
+    text-align:center;
+    font-weight:700;
+    font-size:1.05rem;
+    cursor:pointer;
+    background:#fff;
+    color:var(--navy);
+  }
+  .match-card.selected{ background:var(--amber-light); border-color:var(--amber); }
+  .match-card.matched{
+    background:var(--correct-bg);
+    border-color:var(--correct);
+    color:var(--correct);
+    cursor:default;
+  }
+  .match-card.wrong-flash{
+    background:var(--incorrect-bg);
+    border-color:var(--incorrect);
+  }
+  .match-count{
+    margin-left:0;
+    font-size:0.88rem;
+    color:var(--muted);
+    margin-bottom:6px;
+  }
+
+  /* score summary */
+  .part-score{
+    margin-top:26px;
+    background:var(--teal-light);
+    border:1px solid var(--teal);
+    border-radius:10px;
+    padding:16px 20px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+  .part-score .score-text{ font-weight:700; color:var(--navy); font-size:1.05rem; }
+
+  /* answer key */
+  .key-block{
+    margin-bottom:28px;
+  }
+  .key-table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:0.92rem;
+  }
+  .key-table th, .key-table td{
+    border:1px solid var(--border);
+    padding:8px 10px;
+    text-align:left;
+    vertical-align:top;
+  }
+  .key-table th{ background:var(--navy); color:#fff; }
+  .key-table tr:nth-child(even) td{ background:#fbf8f1; }
+  .working-note{ color:var(--muted); font-size:0.85rem; }
+
+  footer{
+    text-align:center;
+    color:var(--muted);
+    font-size:0.82rem;
+    margin-top:40px;
+  }
+
+  /* ---------- completion modal ---------- */
+  .overlay{
+    position:fixed; inset:0;
+    background:rgba(20,16,8,0.55);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index:60;
+    padding:20px;
+  }
+  .overlay.show{ display:flex; }
+  .modal-box{
+    background:var(--card);
+    border:2px solid var(--amber);
+    border-radius:16px;
+    padding:32px 34px;
+    max-width:460px;
+    width:100%;
+    box-shadow:0 20px 50px rgba(0,0,0,0.35);
+    position:relative;
+    text-align:center;
+  }
+  .close-x{
+    position:absolute; top:12px; right:16px;
+    background:none; border:none;
+    color:var(--muted);
+    font-size:1.2rem;
+    cursor:pointer;
+  }
+  #goToResultsBtn{ margin-top:18px; }
+
+  /* ---------- results page ---------- */
+  .results-summary{ text-align:center; }
+  .results-title{
+    color:var(--navy);
+    font-size:1.3rem;
+    margin-bottom:18px;
+  }
+  .results-grid{
+    display:flex;
+    gap:14px;
+    justify-content:center;
+    flex-wrap:wrap;
+    margin-bottom:14px;
+  }
+  .results-card{
+    border:2px solid var(--border);
+    border-radius:12px;
+    padding:18px 24px;
+    min-width:130px;
+    background:#fbf8f1;
+  }
+  .results-card.highlight{
+    border-color:var(--amber);
+    background:var(--amber-light);
+  }
+  .results-num{
+    font-size:1.8rem;
+    font-weight:800;
+    color:var(--navy);
+  }
+  .results-label{
+    font-size:0.85rem;
+    color:var(--muted);
+    margin-top:4px;
+    font-weight:600;
+  }
+  .results-pct{
+    font-size:1.05rem;
+    font-weight:700;
+    color:var(--teal);
+    margin-top:6px;
+  }
+  .results-empty{
+    background:var(--teal-light);
+    border:1px solid var(--teal);
+    border-radius:10px;
+    padding:18px 20px;
+    font-size:0.95rem;
+    line-height:1.5;
+  }
+
+  @media (max-width:600px){
+    .item-controls, .options-row, .chip-pool, .seq-box{ margin-left:0; }
+    .topbar h1{ font-size:1.25rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <h1>Extra Practice for Assessment</h1>
+    <div class="sub">More practice with fractions, decimals, percentages and money — different numbers, same skills</div>
+    <div class="progress-row">
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-label" id="progressLabel">0 / 45 completed</div>
+    </div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" data-tab="part1">Part 1</button>
+  <button class="tab-btn" data-tab="part2">Part 2</button>
+  <button class="tab-btn" data-tab="key">Answer Key</button>
+  <button class="tab-btn" data-tab="results">Results</button>
+</div>
+
+<div class="wrap">
+
+  <!-- ============ PART 1 ============ -->
+  <div class="panel active" id="panel-part1">
+    <div class="part-intro">
+      <strong>Part 1: Identify and compare fractions, decimals and percentages.</strong>
+      Work through each task below. Type, choose or order your answers, then press Check.
+    </div>
+
+    <h3 class="section-heading">Task 1: Write each one in words</h3>
+    <div class="reference-box">
+      <details>
+        <summary>Example already done for you</summary>
+        <p style="margin:10px 0 0;">½ is written in words as: <strong>One half</strong></p>
+      </details>
+    </div>
+    <div id="p1-text-items"></div>
+
+    <h3 class="section-heading">Task 2: Compare and order amounts</h3>
+    <div id="p1-compare-items"></div>
+
+    <h3 class="section-heading">Task 3: Match the fraction to its percentage</h3>
+    <div class="item" id="match-card-wrap">
+      <div class="item-head">
+        <div class="item-num">M</div>
+        <div class="item-prompt">Click a fraction, then click the percentage that matches it. Matched pairs turn green.</div>
+      </div>
+      <div class="match-wrap">
+        <div class="match-count" id="matchCount">Matched: 0 / 4</div>
+        <div class="match-grid" id="matchGrid"></div>
+      </div>
+    </div>
+
+    <div class="part-score">
+      <span class="score-text">Part 1 score: <span id="scorePart1">0</span> / 20</span>
+      <button class="btn outline small" id="resetPart1">Reset Part 1</button>
+    </div>
+  </div>
+
+  <!-- ============ PART 2 ============ -->
+  <div class="panel" id="panel-part2">
+    <div class="part-intro">
+      <strong>Part 2: Perform calculations.</strong>
+      You and your housemate are setting up a share house and need a new fridge and a new washing machine.
+      BrightHome Electronics is having a sale. All fridges are 35% off. All washing machines are half price.
+      Delivery and installation costs $75 in total. Work out each answer below.
+    </div>
+
+    <div class="reference-box">
+      <details>
+        <summary>View the BrightHome Electronics sale prices</summary>
+        <table class="ref-table">
+          <tr><th>Fridges (35% off)</th><th>Full price</th></tr>
+          <tr><td>Fridge 1, CoolWave CW72, 2 door, 580 litre</td><td>$3800</td></tr>
+          <tr><td>Fridge 2, Arctic Plus AP510, 4 door, 670 litre</td><td>$4900</td></tr>
+          <tr><td>Fridge 3, Frostline FL220, 2 door, 600 litre</td><td>$3600</td></tr>
+        </table>
+        <table class="ref-table">
+          <tr><th>Washing machines (half price)</th><th>Full price</th></tr>
+          <tr><td>Washer 1, SpinMax SM8, 8kg front loader</td><td>$1200</td></tr>
+          <tr><td>Washer 2, AquaPure AP75, 7.5kg top loader</td><td>$850</td></tr>
+          <tr><td>Washer 3, CycloneTech CT9, 9kg front loader</td><td>$1500</td></tr>
+        </table>
+      </details>
+    </div>
+
+    <h3 class="section-heading">Task 1: Work out the savings</h3>
+    <div id="p2-block-savings"></div>
+
+    <h3 class="section-heading">Task 2: Work out the price after the discount</h3>
+    <div id="p2-block-afterdiscount"></div>
+
+    <h3 class="section-heading">Task 3: You and your housemate chose Fridge 1 and Washer 1. Share the costs</h3>
+    <div id="p2-block-share"></div>
+
+    <h3 class="section-heading">Task 4: Compare your options</h3>
+    <div id="p2-block-compare"></div>
+
+    <h3 class="section-heading">Task 5: Estimate before you calculate</h3>
+    <div id="p2-block-estimate"></div>
+
+    <div class="part-score">
+      <span class="score-text">Part 2 score: <span id="scorePart2">0</span> / 25</span>
+      <button class="btn outline small" id="resetPart2">Reset Part 2</button>
+    </div>
+  </div>
+
+  <!-- ============ ANSWER KEY ============ -->
+  <div class="panel" id="panel-key">
+    <div class="part-intro">
+      <strong>Answer key.</strong>
+      Use this to check your work after you have tried every question yourself.
+    </div>
+    <div id="keyContent"></div>
+  </div>
+
+  <!-- ============ RESULTS ============ -->
+  <div class="panel" id="panel-results">
+    <div id="resultsContent"></div>
+  </div>
+
+</div>
+
+<footer>Extra Practice for Assessment. Same skills as your assessment, with different numbers and items. 45 items in total across two parts.</footer>
+
+<div class="overlay" id="completeOverlay">
+  <div class="modal-box">
+    <button class="close-x" id="closeCompleteModal">✕</button>
+    <div id="modalResultsContent"></div>
+    <button class="btn" id="goToResultsBtn">View results tab</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   DATA
+   ============================================================ */
+
+const P1_TEXT = [
+  {id:"p1t1", value:"2.5", accepted:["two point five"]},
+  {id:"p1t2", value:"42%", accepted:["forty two percent"]},
+  {id:"p1t3", value:"⅔", accepted:["two thirds"]},
+  {id:"p1t4", value:"4.6", accepted:["four point six"]},
+  {id:"p1t5", value:"88%", accepted:["eighty eight percent"]},
+  {id:"p1t6", value:"⅕", accepted:["one fifth","a fifth"]},
+  {id:"p1t7", value:"6.28", accepted:["six point two eight","six point twenty-eight"]},
+  {id:"p1t8", value:"75%", accepted:["seventy five percent"]},
+  {id:"p1t9", value:"⅗", accepted:["three fifths"]},
+  {id:"p1t10", value:"7/10", accepted:["seven tenths"]},
+];
+
+const P1_COMPARE = [
+  {id:"p1c1", type:"order", prompt:"Order these sale discounts from smallest to biggest.",
+   tiles:["18% off","32% off","9% off"], correctOrder:["9% off","18% off","32% off"]},
+  {id:"p1c2", type:"order", prompt:"Order these amounts of sugar from biggest to smallest.",
+   tiles:["⅖ cup of sugar","¾ cup of sugar","½ cup of sugar"], correctOrder:["¾ cup of sugar","½ cup of sugar","⅖ cup of sugar"]},
+  {id:"p1c3", type:"mc", prompt:"Which is the smallest amount of juice?",
+   options:["3⅜ cups of juice","3⅛ cups of juice","3¼ cups of juice"], answer:"3⅛ cups of juice"},
+  {id:"p1c4", type:"order", prompt:"Order these amounts of money from smallest to biggest.",
+   tiles:["$34.75","$29.90","$31.05"], correctOrder:["$29.90","$31.05","$34.75"]},
+  {id:"p1c5", type:"mc", prompt:"Which oven has the biggest discount? Oven A is $980 with 25% off. Oven B is $1240 with 45% off. Oven C is $2100 with 55% off.",
+   options:["Oven A","Oven B","Oven C"], answer:"Oven C"},
+  {id:"p1c6", type:"mc", prompt:"Which oven has the lowest price after the discount? Oven A is $980 with 25% off. Oven B is $1240 with 45% off. Oven C is $2100 with 55% off.",
+   options:["Oven A","Oven B","Oven C"], answer:"Oven B",
+   working:"Oven A: $980 × 0.75 = $735. Oven B: $1240 × 0.55 = $682. Oven C: $2100 × 0.45 = $945."},
+];
+
+const MATCH_PAIRS = [
+  {left:"⅕", right:"20%"},
+  {left:"⅖", right:"40%"},
+  {left:"⅗", right:"60%"},
+  {left:"⅔", right:"≈ 67%"},
+];
+
+const P2_SAVINGS = [
+  {id:"p2s1", prompt:"Fridge 1, the CoolWave CW72, is $3800 full price. How much do you save with 35% off?", answer:1330.00, working:"$3800 × 35% = $1330.00"},
+  {id:"p2s2", prompt:"Fridge 2, the Arctic Plus AP510, is $4900 full price. How much do you save with 35% off?", answer:1715.00, working:"$4900 × 35% = $1715.00"},
+  {id:"p2s3", prompt:"Fridge 3, the Frostline FL220, is $3600 full price. How much do you save with 35% off?", answer:1260.00, working:"$3600 × 35% = $1260.00"},
+  {id:"p2s4", prompt:"Washer 1, the SpinMax SM8, is $1200 full price. How much do you save at half price?", answer:600.00, working:"$1200 × 50% = $600.00"},
+  {id:"p2s5", prompt:"Washer 2, the AquaPure AP75, is $850 full price. How much do you save at half price?", answer:425.00, working:"$850 × 50% = $425.00"},
+  {id:"p2s6", prompt:"Washer 3, the CycloneTech CT9, is $1500 full price. How much do you save at half price?", answer:750.00, working:"$1500 × 50% = $750.00"},
+];
+
+const P2_AFTER = [
+  {id:"p2a1", prompt:"What is the price of Fridge 1 after the 35% discount?", answer:2470.00, working:"$3800 − $1330.00 = $2470.00"},
+  {id:"p2a2", prompt:"What is the price of Fridge 2 after the 35% discount?", answer:3185.00, working:"$4900 − $1715.00 = $3185.00"},
+  {id:"p2a3", prompt:"What is the price of Fridge 3 after the 35% discount?", answer:2340.00, working:"$3600 − $1260.00 = $2340.00"},
+  {id:"p2a4", prompt:"What is the price of Washer 1 after the half price discount?", answer:600.00, working:"$1200 − $600.00 = $600.00"},
+  {id:"p2a5", prompt:"What is the price of Washer 2 after the half price discount?", answer:425.00, working:"$850 − $425.00 = $425.00"},
+  {id:"p2a6", prompt:"What is the price of Washer 3 after the half price discount?", answer:750.00, working:"$1500 − $750.00 = $750.00"},
+];
+
+const P2_SHARE = [
+  {id:"p2sh1", prompt:"Fridge 1 costs $2470.00 after the discount. How much will each of you pay?", answer:1235.00, working:"$2470.00 ÷ 2 = $1235.00"},
+  {id:"p2sh2", prompt:"Washer 1 costs $600.00 after the discount. How much will each of you pay?", answer:300.00, working:"$600.00 ÷ 2 = $300.00"},
+  {id:"p2sh3", prompt:"Delivery and installation costs $75 in total. How much will each of you pay?", answer:37.50, working:"$75.00 ÷ 2 = $37.50"},
+  {id:"p2sh4", prompt:"What is the combined price of Fridge 1 and Washer 1 after both discounts?", answer:3070.00, working:"$2470.00 + $600.00 = $3070.00"},
+  {id:"p2sh5", prompt:"How much will each of you pay for the fridge and washer together, before delivery?", answer:1535.00, working:"$3070.00 ÷ 2 = $1535.00"},
+  {id:"p2sh6", prompt:"How much will each of you pay in total, including delivery and installation?", answer:1572.50, working:"$1535.00 + $37.50 = $1572.50"},
+];
+
+const P2_COMPARE = [
+  {id:"p2co1", type:"order", prompt:"Order the fridges from cheapest to most expensive after the discount.",
+   tiles:["Fridge 1 ($2470.00)","Fridge 2 ($3185.00)","Fridge 3 ($2340.00)"],
+   correctOrder:["Fridge 3 ($2340.00)","Fridge 1 ($2470.00)","Fridge 2 ($3185.00)"]},
+  {id:"p2co2", type:"order", prompt:"Order the washers from cheapest to most expensive after the discount.",
+   tiles:["Washer 1 ($600.00)","Washer 2 ($425.00)","Washer 3 ($750.00)"],
+   correctOrder:["Washer 2 ($425.00)","Washer 1 ($600.00)","Washer 3 ($750.00)"]},
+  {id:"p2co3", type:"mc", prompt:"Which fridge gives the biggest dollar saving?",
+   options:["Fridge 1","Fridge 2","Fridge 3"], answer:"Fridge 2",
+   working:"Savings are $1330.00, $1715.00 and $1260.00. Fridge 2 saves the most money."},
+  {id:"p2co4", type:"mc", prompt:"Which washer has the lowest price after the discount?",
+   options:["Washer 1","Washer 2","Washer 3"], answer:"Washer 2",
+   working:"Prices after discount are $600.00, $425.00 and $750.00."},
+  {id:"p2co5", type:"tf", prompt:"True or false: all three washers have the same discount percentage.",
+   answer:"True", working:"Every washer is half price, which is a 50% discount."},
+];
+
+const P2_ESTIMATE = [
+  {id:"p2e1", prompt:"Round $4900 to the nearest thousand dollars.", answer:5000, working:"$4900 rounds to $5000."},
+  {id:"p2e2", prompt:"Use your rounded number to estimate 35% of $4900.", answer:1750, working:"$5000 × 35% = $1750."},
+];
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const TOTAL_ITEMS = 45;
+let checkedSet = new Set();
+let correctSet = new Set();
+let completionShown = false;
+
+function normalizeText(s){
+  return s.toLowerCase()
+    .replace(/[.,!?]/g, "")
+    .replace(/-/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+function parseMoney(s){
+  const cleaned = String(s).replace(/[$,\s]/g, "");
+  return parseFloat(cleaned);
+}
+
+function markChecked(id, isCorrect){
+  if(!checkedSet.has(id)){
+    checkedSet.add(id);
+  }
+  if(isCorrect){ correctSet.add(id); } else { correctSet.delete(id); }
+  updateProgress();
+  updatePartScores();
+  checkCompletion();
+}
+
+function updateProgress(){
+  const pct = Math.round((checkedSet.size / TOTAL_ITEMS) * 100);
+  document.getElementById("progressFill").style.width = pct + "%";
+  document.getElementById("progressLabel").textContent = checkedSet.size + " / " + TOTAL_ITEMS + " completed";
+}
+
+const PART1_IDS = [
+  ...P1_TEXT.map(i=>i.id),
+  ...P1_COMPARE.map(i=>i.id),
+  "match1","match2","match3","match4"
+];
+const PART2_IDS = [
+  ...P2_SAVINGS.map(i=>i.id),
+  ...P2_AFTER.map(i=>i.id),
+  ...P2_SHARE.map(i=>i.id),
+  ...P2_COMPARE.map(i=>i.id),
+  ...P2_ESTIMATE.map(i=>i.id),
+];
+
+function updatePartScores(){
+  let s1 = 0;
+  PART1_IDS.forEach(id => { if(correctSet.has(id)) s1++; });
+  document.getElementById("scorePart1").textContent = s1;
+
+  let s2 = 0;
+  PART2_IDS.forEach(id => { if(correctSet.has(id)) s2++; });
+  document.getElementById("scorePart2").textContent = s2;
+}
+
+function buildResultsHtml(){
+  let s1 = 0;
+  PART1_IDS.forEach(id => { if(correctSet.has(id)) s1++; });
+  let s2 = 0;
+  PART2_IDS.forEach(id => { if(correctSet.has(id)) s2++; });
+  const total = s1 + s2;
+  const pct = Math.round((total / TOTAL_ITEMS) * 100);
+  return `
+    <div class="results-summary">
+      <h2 class="results-title">You finished all 45 items</h2>
+      <div class="results-grid">
+        <div class="results-card"><div class="results-num">${s1} / 20</div><div class="results-label">Part 1</div></div>
+        <div class="results-card"><div class="results-num">${s2} / 25</div><div class="results-label">Part 2</div></div>
+        <div class="results-card highlight"><div class="results-num">${total} / 45</div><div class="results-label">Total correct</div></div>
+      </div>
+      <div class="results-pct">${pct}% correct overall</div>
+    </div>
+  `;
+}
+
+function updateResultsPanel(){
+  const el = document.getElementById("resultsContent");
+  if(checkedSet.size < TOTAL_ITEMS){
+    el.innerHTML = `<div class="results-empty">You have checked ${checkedSet.size} of ${TOTAL_ITEMS} items so far. Finish every item in Part 1 and Part 2 to see your final results here.</div>`;
+    return;
+  }
+  el.innerHTML = buildResultsHtml();
+}
+
+function showCompletionModal(){
+  document.getElementById("modalResultsContent").innerHTML = buildResultsHtml();
+  document.getElementById("completeOverlay").classList.add("show");
+}
+
+function checkCompletion(){
+  if(checkedSet.size === TOTAL_ITEMS){
+    updateResultsPanel();
+    if(!completionShown){
+      completionShown = true;
+      showCompletionModal();
+    }
+  } else {
+    completionShown = false;
+    updateResultsPanel();
+  }
+}
+
+/* ============================================================
+   RENDER: text items
+   ============================================================ */
+function renderTextItems(container, items, startNum){
+  items.forEach((item, idx) => {
+    const card = document.createElement("div");
+    card.className = "item";
+    card.id = "card-" + item.id;
+    card.innerHTML = `
+      <div class="item-head">
+        <div class="item-num">${startNum + idx}</div>
+        <div class="item-prompt">Write <strong>${item.value}</strong> in words.</div>
+      </div>
+      <div class="item-controls">
+        <input type="text" class="text-input" id="input-${item.id}" placeholder="Type your answer here">
+        <button class="btn small" data-check="${item.id}">Check</button>
+        <span class="feedback-icon" id="fb-${item.id}"></span>
+      </div>
+    `;
+    container.appendChild(card);
+
+    card.querySelector(`[data-check="${item.id}"]`).addEventListener("click", () => {
+      const val = normalizeText(document.getElementById("input-" + item.id).value);
+      const ok = item.accepted.some(a => normalizeText(a) === val);
+      applyFeedback(card, "fb-" + item.id, ok);
+      markChecked(item.id, ok);
+    });
+  });
+}
+
+/* ============================================================
+   RENDER: number items
+   ============================================================ */
+function renderNumberItems(container, items, startNum){
+  items.forEach((item, idx) => {
+    const card = document.createElement("div");
+    card.className = "item";
+    card.id = "card-" + item.id;
+    card.innerHTML = `
+      <div class="item-head">
+        <div class="item-num">${startNum + idx}</div>
+        <div class="item-prompt">${item.prompt}</div>
+      </div>
+      <div class="item-controls">
+        <div class="dollar-wrap">
+          <span class="dollar-sign">$</span>
+          <input type="text" class="num-input" id="input-${item.id}" placeholder="0.00">
+        </div>
+        <button class="btn small" data-check="${item.id}">Check</button>
+        <span class="feedback-icon" id="fb-${item.id}"></span>
+      </div>
+    `;
+    container.appendChild(card);
+
+    card.querySelector(`[data-check="${item.id}"]`).addEventListener("click", () => {
+      const val = parseMoney(document.getElementById("input-" + item.id).value);
+      const ok = !isNaN(val) && Math.abs(val - item.answer) < 0.01;
+      applyFeedback(card, "fb-" + item.id, ok);
+      markChecked(item.id, ok);
+    });
+  });
+}
+
+/* ============================================================
+   RENDER: mc / tf items
+   ============================================================ */
+function renderChoiceItems(container, items, startNum){
+  items.forEach((item, idx) => {
+    const opts = item.type === "tf" ? ["True","False"] : item.options;
+    const card = document.createElement("div");
+    card.className = "item";
+    card.id = "card-" + item.id;
+
+    let optionsHtml = "";
+    opts.forEach((opt, oIdx) => {
+      optionsHtml += `
+        <label class="option-pill" data-name="${item.id}" data-value="${opt}">
+          <input type="radio" name="${item.id}" value="${opt}">
+          ${opt}
+        </label>
+      `;
+    });
+
+    card.innerHTML = `
+      <div class="item-head">
+        <div class="item-num">${startNum + idx}</div>
+        <div class="item-prompt">${item.prompt}</div>
+      </div>
+      <div class="options-row">${optionsHtml}</div>
+      <div class="item-controls">
+        <button class="btn small" data-check="${item.id}">Check</button>
+        <span class="feedback-icon" id="fb-${item.id}"></span>
+      </div>
+    `;
+    container.appendChild(card);
+
+    card.querySelectorAll(".option-pill").forEach(pill => {
+      pill.addEventListener("click", () => {
+        card.querySelectorAll(".option-pill").forEach(p => p.classList.remove("selected"));
+        pill.classList.add("selected");
+        pill.querySelector("input").checked = true;
+      });
+    });
+
+    card.querySelector(`[data-check="${item.id}"]`).addEventListener("click", () => {
+      const selected = card.querySelector(`input[name="${item.id}"]:checked`);
+      const ok = selected && selected.value === item.answer;
+      applyFeedback(card, "fb-" + item.id, ok);
+      markChecked(item.id, ok);
+    });
+  });
+}
+
+/* ============================================================
+   RENDER: order items
+   ============================================================ */
+function renderOrderItems(container, items, startNum){
+  items.forEach((item, idx) => {
+    const card = document.createElement("div");
+    card.className = "item";
+    card.id = "card-" + item.id;
+    card.innerHTML = `
+      <div class="item-head">
+        <div class="item-num">${startNum + idx}</div>
+        <div class="item-prompt">${item.prompt}</div>
+      </div>
+      <div class="chip-pool" id="pool-${item.id}"></div>
+      <div class="seq-box" id="seq-${item.id}"><span class="seq-placeholder">Click the items above in order</span></div>
+      <div class="item-controls">
+        <button class="btn small" data-check="${item.id}">Check order</button>
+        <button class="btn outline small" data-clear="${item.id}">Clear</button>
+        <span class="feedback-icon" id="fb-${item.id}"></span>
+      </div>
+    `;
+    container.appendChild(card);
+
+    let sequence = [];
+    const pool = card.querySelector("#pool-" + item.id);
+    const seqBox = card.querySelector("#seq-" + item.id);
+
+    function renderPool(){
+      pool.innerHTML = "";
+      item.tiles.forEach(tile => {
+        const chip = document.createElement("span");
+        chip.className = "chip" + (sequence.includes(tile) ? " used" : "");
+        chip.textContent = tile;
+        if(!sequence.includes(tile)){
+          chip.addEventListener("click", () => {
+            sequence.push(tile);
+            renderPool();
+            renderSeq();
+          });
+        }
+        pool.appendChild(chip);
+      });
+    }
+    function renderSeq(){
+      seqBox.innerHTML = "";
+      if(sequence.length === 0){
+        seqBox.innerHTML = '<span class="seq-placeholder">Click the items above in order</span>';
+        return;
+      }
+      sequence.forEach(tile => {
+        const seqChip = document.createElement("span");
+        seqChip.className = "seq-chip";
+        seqChip.textContent = tile;
+        seqChip.addEventListener("click", () => {
+          sequence = sequence.filter(t => t !== tile);
+          renderPool();
+          renderSeq();
+        });
+        seqBox.appendChild(seqChip);
+      });
+    }
+    renderPool();
+    renderSeq();
+
+    card.querySelector(`[data-clear="${item.id}"]`).addEventListener("click", () => {
+      sequence = [];
+      renderPool();
+      renderSeq();
+      card.classList.remove("is-correct","is-incorrect");
+      document.getElementById("fb-" + item.id).textContent = "";
+    });
+
+    card.querySelector(`[data-check="${item.id}"]`).addEventListener("click", () => {
+      const ok = sequence.length === item.correctOrder.length &&
+                 sequence.every((t, i) => t === item.correctOrder[i]);
+      applyFeedback(card, "fb-" + item.id, ok);
+      markChecked(item.id, ok);
+    });
+  });
+}
+
+function applyFeedback(card, fbId, ok){
+  card.classList.remove("is-correct","is-incorrect");
+  card.classList.add(ok ? "is-correct" : "is-incorrect");
+  const fb = document.getElementById(fbId);
+  fb.textContent = ok ? "✓" : "✗";
+  fb.className = "feedback-icon " + (ok ? "correct" : "incorrect");
+}
+
+/* ============================================================
+   RENDER: matching pairs section (Part 1, Task 3)
+   ============================================================ */
+function renderMatchSection(){
+  const grid = document.getElementById("matchGrid");
+  grid.innerHTML = "";
+  document.getElementById("matchCount").textContent = "Matched: 0 / 4";
+  document.getElementById("match-card-wrap").classList.remove("is-correct");
+  const cards = [];
+  MATCH_PAIRS.forEach((pair, i) => {
+    cards.push({label: pair.left, pairId: i, side:"left"});
+    cards.push({label: pair.right, pairId: i, side:"right"});
+  });
+  // shuffle
+  for(let i = cards.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i+1));
+    [cards[i], cards[j]] = [cards[j], cards[i]];
+  }
+
+  let selected = null;
+  let matchedCount = 0;
+  const matchedPairIds = new Set();
+
+  cards.forEach((c, idx) => {
+    const el = document.createElement("div");
+    el.className = "match-card";
+    el.textContent = c.label;
+    el.dataset.idx = idx;
+    grid.appendChild(el);
+
+    el.addEventListener("click", () => {
+      if(el.classList.contains("matched")) return;
+      if(selected === null){
+        selected = idx;
+        el.classList.add("selected");
+        return;
+      }
+      if(selected === idx){
+        el.classList.remove("selected");
+        selected = null;
+        return;
+      }
+      const firstEl = grid.children[selected];
+      const firstData = cards[selected];
+      const secondData = c;
+
+      const isMatch = firstData.pairId === secondData.pairId && firstData.side !== secondData.side;
+      if(isMatch){
+        firstEl.classList.remove("selected");
+        firstEl.classList.add("matched");
+        el.classList.add("matched");
+        matchedPairIds.add(firstData.pairId);
+        matchedCount++;
+        document.getElementById("matchCount").textContent = "Matched: " + matchedCount + " / 4";
+        markChecked("match" + (matchedCount), true);
+        selected = null;
+        if(matchedCount === 4){
+          document.getElementById("match-card-wrap").classList.add("is-correct");
+        }
+      } else {
+        firstEl.classList.add("wrong-flash");
+        el.classList.add("wrong-flash");
+        setTimeout(() => {
+          firstEl.classList.remove("selected","wrong-flash");
+          el.classList.remove("wrong-flash");
+        }, 500);
+        selected = null;
+      }
+    });
+  });
+}
+
+function resetMatchSection(){
+  document.getElementById("matchGrid").innerHTML = "";
+  document.getElementById("matchCount").textContent = "Matched: 0 / 4";
+  document.getElementById("match-card-wrap").classList.remove("is-correct");
+  ["match1","match2","match3","match4"].forEach(id => { checkedSet.delete(id); correctSet.delete(id); });
+  renderMatchSection();
+  updateProgress();
+  updatePartScores();
+}
+
+/* ============================================================
+   BUILD PAGE
+   ============================================================ */
+function buildPart1(){
+  renderTextItems(document.getElementById("p1-text-items"), P1_TEXT, 1);
+
+  const compareContainer = document.getElementById("p1-compare-items");
+  P1_COMPARE.forEach((item, idx) => {
+    const num = 11 + idx;
+    if(item.type === "order"){
+      renderOrderItems(compareContainer, [item], num);
+    } else if(item.type === "mc"){
+      renderChoiceItems(compareContainer, [item], num);
+    }
+  });
+
+  renderMatchSection();
+}
+
+function buildPart2(){
+  renderNumberItems(document.getElementById("p2-block-savings"), P2_SAVINGS, 1);
+  renderNumberItems(document.getElementById("p2-block-afterdiscount"), P2_AFTER, 7);
+  renderNumberItems(document.getElementById("p2-block-share"), P2_SHARE, 13);
+
+  const compareContainer = document.getElementById("p2-block-compare");
+  P2_COMPARE.forEach((item, idx) => {
+    const num = 19 + idx;
+    if(item.type === "order"){
+      renderOrderItems(compareContainer, [item], num);
+    } else {
+      renderChoiceItems(compareContainer, [item], num);
+    }
+  });
+
+  renderNumberItems(document.getElementById("p2-block-estimate"), P2_ESTIMATE, 24);
+}
+
+/* ============================================================
+   ANSWER KEY
+   ============================================================ */
+function buildAnswerKey(){
+  const wrap = document.getElementById("keyContent");
+
+  function table(title, rows){
+    const block = document.createElement("div");
+    block.className = "key-block";
+    let rowsHtml = "";
+    rows.forEach(r => {
+      rowsHtml += `<tr><td>${r.q}</td><td>${r.a}</td><td class="working-note">${r.w || ""}</td></tr>`;
+    });
+    block.innerHTML = `
+      <h3 class="section-heading">${title}</h3>
+      <table class="key-table">
+        <tr><th>Question</th><th>Answer</th><th>Working</th></tr>
+        ${rowsHtml}
+      </table>
+    `;
+    wrap.appendChild(block);
+  }
+
+  table("Part 1, Task 1: Write in words", P1_TEXT.map(i => ({q: i.value, a: i.accepted[0]})));
+
+  table("Part 1, Task 2: Compare and order", P1_COMPARE.map(i => {
+    if(i.type === "order"){
+      return {q: i.prompt, a: i.correctOrder.join(", "), w: ""};
+    }
+    return {q: i.prompt, a: i.answer, w: i.working || ""};
+  }));
+
+  table("Part 1, Task 3: Match the fraction to its percentage",
+    MATCH_PAIRS.map(p => ({q: p.left, a: p.right})));
+
+  table("Part 2, Task 1: Savings", P2_SAVINGS.map(i => ({q: i.prompt, a: "$" + i.answer.toFixed(2), w: i.working})));
+  table("Part 2, Task 2: Price after discount", P2_AFTER.map(i => ({q: i.prompt, a: "$" + i.answer.toFixed(2), w: i.working})));
+  table("Part 2, Task 3: Sharing the cost", P2_SHARE.map(i => ({q: i.prompt, a: "$" + i.answer.toFixed(2), w: i.working})));
+  table("Part 2, Task 4: Compare your options", P2_COMPARE.map(i => {
+    if(i.type === "order"){
+      return {q: i.prompt, a: i.correctOrder.join(", "), w: ""};
+    }
+    return {q: i.prompt, a: i.answer, w: i.working || ""};
+  }));
+  table("Part 2, Task 5: Estimate", P2_ESTIMATE.map(i => ({q: i.prompt, a: "$" + i.answer.toFixed(2), w: i.working})));
+}
+
+/* ============================================================
+   COMPLETION MODAL CONTROLS
+   ============================================================ */
+document.getElementById("closeCompleteModal").addEventListener("click", () => {
+  document.getElementById("completeOverlay").classList.remove("show");
+});
+document.getElementById("goToResultsBtn").addEventListener("click", () => {
+  document.getElementById("completeOverlay").classList.remove("show");
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+  document.querySelector('.tab-btn[data-tab="results"]').classList.add("active");
+  document.getElementById("panel-results").classList.add("active");
+});
+document.getElementById("completeOverlay").addEventListener("click", (e) => {
+  if(e.target.id === "completeOverlay") e.target.classList.remove("show");
+});
+
+/* ============================================================
+   TABS
+   ============================================================ */
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
+  });
+});
+
+/* ============================================================
+   RESET BUTTONS
+   ============================================================ */
+document.getElementById("resetPart1").addEventListener("click", () => {
+  if(!confirm("Clear all your answers in Part 1?")) return;
+  document.getElementById("p1-text-items").innerHTML = "";
+  document.getElementById("p1-compare-items").innerHTML = "";
+  PART1_IDS.forEach(id => { checkedSet.delete(id); correctSet.delete(id); });
+  buildPart1();
+  updateProgress();
+  updatePartScores();
+  document.getElementById("completeOverlay").classList.remove("show");
+  checkCompletion();
+});
+
+document.getElementById("resetPart2").addEventListener("click", () => {
+  if(!confirm("Clear all your answers in Part 2?")) return;
+  document.getElementById("p2-block-savings").innerHTML = "";
+  document.getElementById("p2-block-afterdiscount").innerHTML = "";
+  document.getElementById("p2-block-share").innerHTML = "";
+  document.getElementById("p2-block-compare").innerHTML = "";
+  document.getElementById("p2-block-estimate").innerHTML = "";
+  PART2_IDS.forEach(id => { checkedSet.delete(id); correctSet.delete(id); });
+  buildPart2();
+  updateProgress();
+  updatePartScores();
+  document.getElementById("completeOverlay").classList.remove("show");
+  checkCompletion();
+});
+
+/* ============================================================
+   INIT
+   ============================================================ */
+buildPart1();
+buildPart2();
+buildAnswerKey();
+updateProgress();
+updatePartScores();
+updateResultsPanel();
+</script>
+</body>
+</html>
